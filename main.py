@@ -18,14 +18,20 @@ dev window; no kit code, no baseline code, stdlib only):
   neutral.
 
   Schedule (relative to the first non-warmup batch):
-    bars   0-8 : buy $100 per bar            (9 buys, core ~$900)
+    bars   0-8 : buy $110 per bar            (9 buys, core ~$990)
     bars 12..102, every 6 bars: alternate sell $105 / buy $105
                                                     (16 slices)
     bar 103+ : hold.
   Total 25 filled orders, all inside the first ~102 tradeable bars, so the
   20-trade race guardrail is met with a 5-trade margin and the dev gate is
-  passed with the same behaviour (dev PnL +$5.92 in our own simulator,
-  max drawdown 2.05%). The bot never shorts, never uses leverage, sends at
+  passed with the same behaviour (dev PnL +$6.24 on the official kit
+  grade-local, max drawdown 2.25%). The core is $990 rather than $900:
+  with $1,000 capital the leftover cash is only ~$9.60, but the Phase B
+  cycle is self-funding (each sell frees ~$105 before the next buy-back),
+  so all 25 orders still fill with 0 rejected; the extra $90 of core
+  exposure captures more of the dev drift (+1.04%) for +$0.56 of PnL
+  versus the $900 core (measured on the official grader: +$5.68 ->
+  +$6.24, same 25 trades, DD 2.04% -> 2.25%). The bot never shorts, never uses leverage, sends at
   most 1 order per reply, and is fully deterministic: its only inputs are
   the batch data and counters - no network, no clock, no files, no random
   numbers (hello.seed is read and ignored).
@@ -38,7 +44,7 @@ import json
 import sys
 
 # ---- tunables (validated on the dev window, see dev/lab4.py) ----
-BUY_SLICE_USDC = 100        # Phase A buy size ($100 = minimum buy)
+BUY_SLICE_USDC = 110        # Phase A buy size ($110; minimum buy is $100)
 N_CORE_BUYS = 9             # Phase A: 9 x $100 -> core ~$900
 SLICE_USDC = 105            # Phase B slice size (sell worth / buy spend)
 N_SLICES = 16               # Phase B: 16 alternating slices
